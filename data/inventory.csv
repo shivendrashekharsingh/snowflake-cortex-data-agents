@@ -1,0 +1,8 @@
+sku,product,region,stock_qty,reorder_point
+E101,Wireless Mouse,West,12,20
+E102,USB Hub,North,42,15
+H101,Desk Lamp,South,8,12
+H102,Storage Box,East,30,10
+A101,Training Tee,West,17,20
+A102,Track Pants,North,26,15
+E103,Keyboard,East,10,10
