@@ -1,0 +1,34 @@
+CREATE SEMANTIC VIEW __DATABASE__.__SCHEMA__.PORTFOLIO_SALES_VIEW
+  TABLES (
+    s AS __DATABASE__.__SCHEMA__.PORTFOLIO_SALES PRIMARY KEY (ORDER_ID)
+      COMMENT = 'One row per synthetic sales order'
+  )
+  DIMENSIONS (
+    s.region AS region WITH SYNONYMS = ('sales region'),
+    s.category AS category WITH SYNONYMS = ('product category'),
+    s.order_date AS order_date COMMENT = 'Date the order was placed'
+  )
+  METRICS (
+    s.total_revenue AS SUM(revenue) COMMENT = 'Sales revenue in USD',
+    s.units_sold AS SUM(units),
+    s.order_count AS COUNT(order_id)
+  )
+  COMMENT = 'Synthetic retail sales for portfolio analysis';
+
+CREATE SEMANTIC VIEW __DATABASE__.__SCHEMA__.PORTFOLIO_INVENTORY_VIEW
+  TABLES (
+    i AS __DATABASE__.__SCHEMA__.PORTFOLIO_INVENTORY PRIMARY KEY (SKU)
+      COMMENT = 'One row per SKU in the current sample snapshot'
+  )
+  DIMENSIONS (
+    i.sku AS sku, i.product AS product, i.region AS region,
+    i.stock_qty AS stock_qty COMMENT = 'Units currently on hand',
+    i.reorder_point AS reorder_point COMMENT = 'Reorder when stock is strictly below this value'
+  )
+  METRICS (
+    i.total_stock AS SUM(stock_qty),
+    i.sku_count AS COUNT(sku),
+    i.low_stock_sku_count AS SUM(IFF(stock_qty < reorder_point, 1, 0))
+      COMMENT = 'Count of SKUs with stock strictly below the reorder point'
+  )
+  COMMENT = 'Synthetic inventory snapshot for portfolio analysis';

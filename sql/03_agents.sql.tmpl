@@ -1,0 +1,51 @@
+CREATE AGENT __DATABASE__.__SCHEMA__.PORTFOLIO_SALES_AGENT
+  COMMENT = 'Answers questions about synthetic retail sales'
+  PROFILE = '{"display_name":"Sales Insights Agent"}'
+  FROM SPECIFICATION
+  $$
+  models:
+    orchestration: auto
+  instructions:
+    response: "Answer using the sales tool. State the time period and format revenue in USD."
+    orchestration: "Use Sales_Analyst for questions about sales, orders, units or revenue."
+    sample_questions:
+      - question: "What is total sales revenue?"
+      - question: "Show revenue by region"
+  tools:
+    - tool_spec:
+        type: "cortex_analyst_text_to_sql"
+        name: "Sales_Analyst"
+        description: "Analyzes sales orders, revenue and units."
+  tool_resources:
+    Sales_Analyst:
+      semantic_view: "__DATABASE__.__SCHEMA__.PORTFOLIO_SALES_VIEW"
+      execution_environment:
+        type: "warehouse"
+        warehouse: "__WAREHOUSE__"
+  $$;
+
+CREATE AGENT __DATABASE__.__SCHEMA__.PORTFOLIO_INVENTORY_AGENT
+  COMMENT = 'Answers questions about the synthetic inventory snapshot'
+  PROFILE = '{"display_name":"Inventory Insights Agent"}'
+  FROM SPECIFICATION
+  $$
+  models:
+    orchestration: auto
+  instructions:
+    response: "Use the inventory tool. Explain that data is a snapshot and low stock means stock below reorder point."
+    orchestration: "Use Inventory_Analyst for questions about stock, SKUs or reorder points."
+    sample_questions:
+      - question: "Which items are below their reorder point?"
+      - question: "Show stock by region"
+  tools:
+    - tool_spec:
+        type: "cortex_analyst_text_to_sql"
+        name: "Inventory_Analyst"
+        description: "Analyzes inventory quantities and reorder thresholds."
+  tool_resources:
+    Inventory_Analyst:
+      semantic_view: "__DATABASE__.__SCHEMA__.PORTFOLIO_INVENTORY_VIEW"
+      execution_environment:
+        type: "warehouse"
+        warehouse: "__WAREHOUSE__"
+  $$;
